@@ -1,5 +1,6 @@
 package com.verityblock;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -53,6 +54,12 @@ public class SphereModel extends BakedModelWrapper<BakedModel> {
     @Override
     public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) {
         return List.of(this);
+    }
+
+    @Override
+    public BakedModel applyTransform(ItemDisplayContext context, PoseStack pose, boolean left) {
+        getTransforms().getTransform(context).apply(left, pose);
+        return this;
     }
 
     @Override
