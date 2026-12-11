@@ -3,15 +3,21 @@ package com.verityblock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.data.ModelData;
+import org.joml.Vector3f;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -23,6 +29,7 @@ public class SphereModel extends BakedModelWrapper<BakedModel> {
     private static final ResourceLocation TEX = new ResourceLocation(Verity.ID, "block/verity");
     private static final ResourceLocation OBJ = new ResourceLocation(Verity.ID, "sphere/verity.obj");
     private List<BakedQuad> quads;
+    private ItemTransforms transforms;
 
     public SphereModel(BakedModel original) {
         super(original);
@@ -31,6 +38,40 @@ public class SphereModel extends BakedModelWrapper<BakedModel> {
     @Override
     public boolean useAmbientOcclusion() {
         return false;
+    }
+
+    @Override
+    public boolean isGui3d() {
+        return true;
+    }
+
+    @Override
+    public boolean usesBlockLight() {
+        return true;
+    }
+
+    @Override
+    public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) {
+        return List.of(this);
+    }
+
+    @Override
+    public synchronized ItemTransforms getTransforms() {
+        if (transforms == null) {
+            ItemTransforms b = Minecraft.getInstance().getModelManager()
+                    .getModel(new ModelResourceLocation("minecraft", "stone", "inventory")).getTransforms();
+            ItemTransform hand = new ItemTransform(new Vector3f(0, -90, 0), new Vector3f(), new Vector3f(0.5F, 0.5F, 0.5F));
+            ItemTransform gui = new ItemTransform(new Vector3f(0, -90, 0), new Vector3f(), new Vector3f(0.8F, 0.8F, 0.8F));
+            transforms = new ItemTransforms(
+                    b.getTransform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND),
+                    b.getTransform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND),
+                    hand, hand,
+                    b.getTransform(ItemDisplayContext.HEAD),
+                    gui,
+                    b.getTransform(ItemDisplayContext.GROUND),
+                    b.getTransform(ItemDisplayContext.FIXED));
+        }
+        return transforms;
     }
 
     @Override
