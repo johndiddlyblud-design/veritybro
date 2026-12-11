@@ -67,12 +67,13 @@ public class SphereModel extends BakedModelWrapper<BakedModel> {
         if (transforms == null) {
             ItemTransforms b = Minecraft.getInstance().getModelManager()
                     .getModel(new ModelResourceLocation("minecraft", "stone", "inventory")).getTransforms();
-            ItemTransform hand = new ItemTransform(new Vector3f(0, -90, 0), new Vector3f(), new Vector3f(0.5F, 0.5F, 0.5F));
+            ItemTransform handR = new ItemTransform(new Vector3f(0, -90, 0), new Vector3f(), new Vector3f(0.5F, 0.5F, 0.5F));
+            ItemTransform handL = new ItemTransform(new Vector3f(0, 90, 0), new Vector3f(), new Vector3f(0.5F, 0.5F, 0.5F));
+            ItemTransform thirdR = new ItemTransform(new Vector3f(90, 90, 0), new Vector3f(0, 2.5F, 0), new Vector3f(0.375F, 0.375F, 0.375F));
+            ItemTransform thirdL = new ItemTransform(new Vector3f(90, -90, 0), new Vector3f(0, 2.5F, 0), new Vector3f(0.375F, 0.375F, 0.375F));
             ItemTransform gui = new ItemTransform(new Vector3f(0, -90, 0), new Vector3f(), new Vector3f(0.8F, 0.8F, 0.8F));
             transforms = new ItemTransforms(
-                    b.getTransform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND),
-                    b.getTransform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND),
-                    hand, hand,
+                    thirdL, thirdR, handL, handR,
                     b.getTransform(ItemDisplayContext.HEAD),
                     gui,
                     b.getTransform(ItemDisplayContext.GROUND),
@@ -80,7 +81,6 @@ public class SphereModel extends BakedModelWrapper<BakedModel> {
         }
         return transforms;
     }
-
     @Override
     public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand) {
         return side == null ? quads() : List.of();
